@@ -1,0 +1,21 @@
+TONE: Photoreal, big-budget heist thriller played completely straight, which makes it funny. Anamorphic lenses, shallow depth of field, rich contrast, fine film grain, natural skin. Natural quick voices in English, real room sound, no music. Only the person speaking moves their lips.
+
+CAST: The driver is a man in his forties with short grey hair and a trimmed grey beard, in a black leather jacket over a white t-shirt, from the very first frame. The rookie is a young woman in her twenties with a high black ponytail and round glasses, in a mustard hoodie, from the very first frame. The neighbour is a small old man with a bald head and thick white eyebrows, in a brown cardigan and slippers.
+
+One uninterrupted flowing shot from start to end, with no cuts. The camera moves slowly and deliberately, except for two fast dives, each of them one physical camera move through an object.
+
+0-2s: Night, heavy rain. Through the wet windscreen of a parked car we see the rookie on the left seat and the driver on the right seat behind the wheel, a closed white cake box on his lap. The camera pushes in slowly, hard street light on their faces. No line.
+2-4.5s: The rookie grips her seatbelt, looks at him and whispers, "Are we really doing this?"
+4.5-8s: The camera pushes in on the driver until his eyes fill the picture. He does not blink. Very slowly he says, "Nobody forgets his birthday. Not tonight."
+8-10.5s: No line. The camera dives fast to one single raindrop on the windscreen. Inside the drop a long dim stairwell shines, tiny and upside down. The drop grows until it fills the picture, turns the right way up, and the camera is inside that stairwell: the driver climbs slowly towards us with the white cake box, the rookie hurrying behind him.
+10.5-13s: The old stairwell, dim lamps, the camera moving backwards in front of them. The rookie looks over her shoulder and whispers, "Does he know we're coming?"
+13-15s: The driver stops at a green door with a brass peephole. Without looking at her he says quietly, "He's been waiting all year."
+15-17s: No line. Low angle, his fist rises. Three slow heavy knocks. {three heavy knocks} The rookie flinches at each one.
+17-19.5s: No line. The camera dives fast into the brass peephole, through the tiny round glass tunnel from cold darkness into warm golden light, and comes out inside a cosy bright flat full of balloons, looking at the same door from the inside as the neighbour opens it wide.
+19.5-22.5s: The neighbour throws up his arms, beaming, and says, "Finally! Come in, come in!"
+22.5-26s: No line. Deadly serious, the driver sets the cake box on the table and slowly opens the lid. Warm candle light rises on his face. The camera rises over the edge and looks in: a small chocolate cake with one lit candle.
+26-30s: The rookie, all fear gone, already holds a party hat. Amazed, she says, "He made us a cake too?" Behind her, the neighbour puts a second cake on the table. Hold.
+
+REFERENCES: @Image1 is the driver, shown full body, face and side profile. @Image2 is the rookie, shown the same way. @Image3 is the neighbour, shown the same way. @Image4 is the car interior at night, empty. @Image5 is the stairwell with the green door and its brass peephole, empty. @Image6 is the neighbour's flat with balloons, empty. Keep every character's face, hair and clothing exactly as in their reference for the whole video, and stage each scene in its referenced place.
+
+EXCLUDE: No cuts. No dissolves or double exposure. No other people. The cake is never visible before 22 seconds. No on-screen text, no logos. No music.

@@ -1,0 +1,8 @@
+Use @Image1 as the first frame. Generate single shot.
+
+0-2s: Camera static, medium close-up. The barista looks up from the espresso machine, wipes her hands on her apron, and smiles slightly at someone off-screen right.
+2-5.5s: The camera pushes in slowly. She leans on the counter and says warmly, in English, "Same as yesterday? Oat milk, extra hot?"
+5.5-8s: No line. She turns to the machine, {the hiss of the steam wand}, and glances back over her shoulder with a small knowing grin. Hold.
+
+Sound: soft cafe chatter in the background, cups clinking, the steam wand. No music.
+Rules: She keeps the same apron and hair throughout. No other person speaks. No text, names, emblems or logos anywhere in frame.
