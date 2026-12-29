@@ -102,11 +102,13 @@ $R run   ...same flags... --yes                                          # after
 $R status --name shot1 --out clips                                       # check or download; never submits
 ```
 - Pictures: `--start` first frame, `--end` last frame, or `--ref` (repeat, up to 50) reference images. Frames and refs don't mix.
+- Voice: `--audio track.wav` with `--ref face.png` lip-syncs to a recorded voice (@Audio1) on fal, Pika or Higgsfield.
+  For the full method (track from second zero, checks, putting the voice back) use the lip-sync skill.
 - `--aspect 16:9|9:16|1:1|4:3|3:4|21:9`, `--provider auto|fal|pika|higgsfield` (auto = cheapest connected), `--no-audio` for a clip you will score yourself (same price).
 - **Never resubmit.** Every job is saved to `<out>/jobs.json` the moment it is sent, and a name is never sent twice. If the run stopped waiting, use `status`, not `run`. A new take needs a new name (`shot1-b`).
 - Time: about 2 minutes for 5 s at 480p; 21-30 s took 7-12 minutes; 45 s about 16. Run long jobs in the background and check with `status`.
 - Price (list, Dec 2026): $0.05 a second at 480p, $0.10 at 720p, $0.20 at 1080p, the same on fal, Pika and the Higgsfield API. 45 s = $2.25 / $4.50 / $9.00. fal sometimes discounts per account; the runner prints the list price. Higgsfield CLI shows credits.
-- **Not in the runner yet:** reference audio and video, edit and extend. Those calls are in `references/edit-extend.md`; do them with the provider's CLI and show the price first all the same.
+- **Not in the runner yet:** reference video, edit and extend. Those calls are in `references/edit-extend.md`; do them with the provider's CLI and show the price first all the same.
 
 ## Judging a take
 Check in this order and report each fault with its second:

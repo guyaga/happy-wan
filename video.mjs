@@ -9,6 +9,7 @@
 //   node video.mjs status --out clips            (waits for open jobs and downloads them; never submits)
 //
 // Inputs:  --start <img>  first frame     --end <img>  last frame     --ref <img> (repeat) reference images
+//          --audio <wav|mp3|m4a> (Happy Wan only) a voice track that drives the lips (@Audio1); goes with --ref
 //          --prompt "..." or --prompt-file f.txt     --aspect 16:9|9:16|1:1|4:3|3:4|21:9
 //          --provider auto|fal|pika|higgsfield (default auto = cheapest connected)   --no-audio
 // Safety:  run prints the price and stops unless --yes is given. A --name already in <out>/jobs.json
@@ -62,7 +63,7 @@ const DEFAULT_MODEL = SKILL_CFG.default || ALLOWED[0];
 // ---------- args ----------
 const argv = process.argv.slice(2);
 const cmd = argv[0];
-const A = { ref: [] };
+const A = { ref: [], audioRef: [] };
 for (let i = 1; i < argv.length; i++) {
   const k = argv[i];
   if (!k.startsWith("--")) continue;
@@ -70,7 +71,7 @@ for (let i = 1; i < argv.length; i++) {
   if (["yes", "no-audio", "json"].includes(key)) { A[key] = true; continue; }
   const v = argv[++i];
   if (v === undefined) die(`${k} needs a value`);
-  if (key === "ref") A.ref.push(v); else A[key] = v;
+  if (key === "ref") A.ref.push(v); else if (key === "audio") A.audioRef.push(v); else A[key] = v;
 }
 function die(m, code = 1) { console.error(`Stopped: ${m}`); process.exit(code); }
 const usd = (n) => (Number.isFinite(n) ? `$${n.toFixed(2)}` : "unknown");
@@ -84,10 +85,12 @@ function plan() {
   if (!Number.isInteger(dur) || dur < model.dur[0] || dur > model.dur[1]) die(`--duration must be a whole number ${model.dur[0]}-${model.dur[1]} for ${model.label}`);
   const res = A.resolution || model.res[0];
   if (!model.res.includes(res)) die(`${model.label} offers ${model.res.join(", ")}. For a cheap draft see the SKILL.md draft table.`);
+  if (A.audioRef.length && model.family !== "happywan") die("--audio (a voice track for lip-sync) works with Happy Wan only");
+  if (A.audioRef.length && !A.ref.length) die("--audio needs the face as --ref face.png (reference mode). A first frame cannot be mixed with audio.");
   const mode = A.ref.length ? "ref" : A.start || A.end ? "frames" : "text";
   if (mode === "ref" && (A.start || A.end)) die("a first or last frame cannot be mixed with --ref. Put the opening picture first in --ref and write 'open exactly on @Image1'.");
   if (A.end && !A.start && model.family === "seedance") die("Seedance needs --start when you give --end");
-  for (const f of [A.start, A.end, ...A.ref].filter(Boolean)) if (!/^https?:/.test(f) && !fs.existsSync(f)) die(`file not found: ${f}`);
+  for (const f of [A.start, A.end, ...A.ref, ...A.audioRef].filter(Boolean)) if (!/^https?:/.test(f) && !fs.existsSync(f)) die(`file not found: ${f}`);
   return { model, key, dur, res, mode, aspect: A.aspect || "16:9", audio: !A["no-audio"] };
 }
 
@@ -133,7 +136,7 @@ async function quotes(p, conn) {
 }
 function placeholderUrls(p) {
   const u = "https://example.com/frame.png";
-  return { start: p.mode === "frames" && A.start ? u : null, end: A.end ? u : null, refs: A.ref.map(() => u) };
+  return { start: p.mode === "frames" && A.start ? u : null, end: A.end ? u : null, refs: A.ref.map(() => u), audios: A.audioRef.map(() => "https://example.com/voice.wav") };
 }
 function hfCost(p, c) {
   const r = runCli(c.cli, ["generate", "cost", p.model.hfCli, ...hfFlags(p), "--json"], { timeout: 90000 });
@@ -156,6 +159,7 @@ function body(provider, p, u) {
       Object.assign(b, { duration: p.dur, audio: p.audio, aspect_ratio: p.mode === "frames" ? "adaptive" : p.aspect });
       if (p.mode === "frames") { if (u.start) b.start_image_url = u.start; if (u.end) b.end_image_url = u.end; }
       if (p.mode === "ref") b.reference_image_urls = u.refs;
+      if (u.audios?.length) b.reference_audio_urls = u.audios;
     } else {
       b.duration = p.dur;
       if (p.mode === "frames") { if (u.start) b.start_image_url = u.start; if (u.end) b.end_image_url = u.end; }
@@ -174,6 +178,7 @@ function body(provider, p, u) {
       Object.assign(b, { audio: p.audio, ratio: p.mode === "frames" ? "adaptive" : p.aspect });
       if (p.mode === "frames") { if (u.start) b.first_frame_url = u.start; if (u.end) b.last_frame_url = u.end; }
       if (p.mode === "ref") b.reference_image_urls = u.refs;
+      if (u.audios?.length) b.reference_audio_urls = u.audios;
     } else {
       if (p.mode === "frames") { if (u.start) b.image_url = u.start; if (u.end) b.last_frame_url = u.end; }
       else b.aspect_ratio = p.aspect;
@@ -186,6 +191,7 @@ function body(provider, p, u) {
     if (fam !== "kling") b.generate_audio = p.audio;
     if (fam === "kling" && p.res === "480p") b.draft = true;
     if (p.mode === "ref") b.image_urls = u.refs;
+    if (fam === "happywan" && u.audios?.length) b.reference_audio_urls = u.audios;
   }
   return b;
 }
@@ -197,6 +203,7 @@ function hfFlags(p) {
   if (A.start) f.push("--start-image", A.start);
   if (A.end) f.push("--end-image", A.end);
   for (const r of A.ref) f.push("--image-references", r);
+  for (const r of A.audioRef) f.push("--audio-references", r);
   return f;
 }
 function readPrompt(required = true) {
@@ -207,7 +214,7 @@ function readPrompt(required = true) {
 }
 
 // ---------- uploads ----------
-const mime = (f) => ({ ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".png": "image/png" })[path.extname(f).toLowerCase()] || "image/png";
+const mime = (f) => ({ ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".png": "image/png", ".wav": "audio/wav", ".mp3": "audio/mpeg", ".m4a": "audio/mp4" })[path.extname(f).toLowerCase()] || "image/png";
 // Storage PUTs sometimes fail once with a 5xx: try up to 3 times before giving up (nothing is billed yet).
 async function put(url, opts) {
   let r;
@@ -278,6 +285,8 @@ async function submit(provider, conn, p, name) {
   }
   const urls = { start: A.start ? await upload(provider, conn, A.start) : null, end: A.end ? await upload(provider, conn, A.end) : null, refs: [] };
   for (const r of A.ref) urls.refs.push(await upload(provider, conn, r));
+  urls.audios = [];
+  for (const r of A.audioRef) urls.audios.push(await upload(provider, conn, r));
   const b = { ...body(provider, p, urls), prompt };
   const endpoint = provider === "higgsfield" ? p.model.hfApi[p.mode] : p.model[provider][p.mode];
   if (provider === "fal" && conn.fal.route === "cli") {
@@ -389,7 +398,7 @@ async function main() {
     const p = plan();
     const rows = await quotes(p, conn);
     const pick = choose(rows);
-    console.log(`${p.model.label}, ${p.mode === "frames" ? "first/last frame" : p.mode === "ref" ? `${A.ref.length} reference image(s)` : "text only"}, ${p.dur} s, ${p.res}`);
+    console.log(`${p.model.label}, ${p.mode === "frames" ? "first/last frame" : p.mode === "ref" ? `${A.ref.length} reference image(s)${A.audioRef.length ? ` + ${A.audioRef.length} voice track(s)` : ""}` : "text only"}, ${p.dur} s, ${p.res}`);
     for (const r of rows) {
       const price = !r.supported ? "not offered" : r.credits != null ? `${r.credits} credits` : r.usd != null ? `about ${usd(r.usd)}` : "price unknown";
       console.log(`  ${r.provider.padEnd(11)} ${(r.connected ? `connected (${r.route})` : "not connected").padEnd(22)} ${price}${pick && pick.provider === r.provider ? "   <- recommended" : ""}`);
