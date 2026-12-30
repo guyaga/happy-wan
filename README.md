@@ -2,7 +2,7 @@
 
 **What it makes:** videos of 2 to 45 seconds with Alibaba's Happy Wan model: ads, sketches, one-take films through several places, talking scenes and action, with lip-synced dialogue in English, Hebrew or dozens of other languages, and the same faces and clothes from start to end. Claude plans the scene, writes a timed prompt using the official guides and tested transitions, shows you the price, makes a cheap 480p draft, checks the take and fixes it.
 
-Part of the video pack: the entry repo [10d10s-day04-video-generation](https://github.com/guyaga/10d10s-day04-video-generation) explains which model to pick for what (Seedance, Kling 4.5, Happy Wan) and installs the ones you want.
+Part of the video pack: the [video pack entry repo](https://github.com/guyaga/10d10s-day04-video-generation) explains which model to pick for what (Seedance, Kling 4.5, Happy Wan) and installs the ones you want.
 
 ## At a glance
 
