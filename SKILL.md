@@ -92,6 +92,15 @@ Wordings and more detail: `references/transitions.md`.
 - Several people: give each a place in the frame (tied to a door, table or window), a different age, build and hair, and an action of their own.
 - Real people: only with their consent, from their own photos, never beautified.
 
+## Voice track (lip-sync to a recording)
+A voice track (`--audio`) is checked before any paid render, and the runner refuses one that did not pass. It is the same check in every Sparta skill that speaks (`scripts/voicecheck/`, details in `VOICE-CHECK.md` there; it runs the `ai-voice-audio` copy when that one is newer). It listens back (ElevenLabs Scribe v3, or Gemini with only `GEMINI_API_KEY`), shows a table `line | wrote | heard | problem | fix`, retakes only the failing lines (2 rounds at most), and saves the spelling that fixed a word to `~/.voice-check/pronunciation.json`, so it comes out right next time. Rows marked (listen) pass but need one listen (two readings, stress). Add a spelling by hand with `vc.mjs say "word=spelling"`; keep a flagged take the user listened to with `vc.mjs accept --audio <file>`. Not Hebrew: `--lang en` still catches wrong, missing and extra words. Cost: under $0.01 for a 45 s film.
+```bash
+VC="node $HOME/.claude/skills/happy-wan/scripts/voicecheck/vc.mjs"
+$VC check --script track/line.txt --audio track/line.wav --regen --regen-cmd "<the TTS command with {text} {out}>"   # or --voice <ElevenLabs id>
+$VC gate --audio track/line.wav          # what the runner runs; --skip-voice-check only if the user listened and keeps it
+```
+Lines voiced by the model itself (no `--audio`) can't be checked before the render: check the 480p draft's words (step 8) before paying for the final.
+
 ## Submitting with the runner
 ```bash
 R="node $HOME/.claude/skills/happy-wan/video.mjs"
@@ -102,7 +111,7 @@ $R run   ...same flags... --yes                                          # after
 $R status --name shot1 --out clips                                       # check or download; never submits
 ```
 - Pictures: `--start` first frame, `--end` last frame, or `--ref` (repeat, up to 50) reference images. Frames and refs don't mix.
-- Voice: `--audio track.wav` with `--ref face.png` lip-syncs to a recorded voice (@Audio1) on fal, Pika or Higgsfield.
+- Voice: `--audio track.wav` with `--ref face.png` lip-syncs to a recorded voice (@Audio1) on fal, Pika or Higgsfield. It must pass the voice check first (above).
   For the full method (track from second zero, checks, putting the voice back) use the lip-sync skill.
 - `--aspect 16:9|9:16|1:1|4:3|3:4|21:9`, `--provider auto|fal|pika|higgsfield` (auto = cheapest connected), `--no-audio` for a clip you will score yourself (same price).
 - **Never resubmit.** Every job is saved to `<out>/jobs.json` the moment it is sent, and a name is never sent twice. If the run stopped waiting, use `status`, not `run`. A new take needs a new name (`shot1-b`).

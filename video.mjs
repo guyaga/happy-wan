@@ -9,7 +9,8 @@
 //   node video.mjs status --out clips            (waits for open jobs and downloads them; never submits)
 //
 // Inputs:  --start <img>  first frame     --end <img>  last frame     --ref <img> (repeat) reference images
-//          --audio <wav|mp3|m4a> (Happy Wan only) a voice track that drives the lips (@Audio1); goes with --ref
+//          --audio <wav|mp3|m4a> (Happy Wan only) a voice track that drives the lips (@Audio1); goes with --ref.
+//                   It must pass the voice check first (scripts/voicecheck/vc.mjs gate); --skip-voice-check overrides
 //          --prompt "..." or --prompt-file f.txt     --aspect 16:9|9:16|1:1|4:3|3:4|21:9
 //          --provider auto|fal|pika|higgsfield (default auto = cheapest connected)   --no-audio
 // Safety:  run prints the price and stops unless --yes is given. A --name already in <out>/jobs.json
@@ -17,6 +18,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { detect, runCli, hfApiKey } from "./lib/connect.mjs";
 
 // ---------- models ----------
@@ -68,13 +71,25 @@ for (let i = 1; i < argv.length; i++) {
   const k = argv[i];
   if (!k.startsWith("--")) continue;
   const key = k.slice(2);
-  if (["yes", "no-audio", "json"].includes(key)) { A[key] = true; continue; }
+  if (["yes", "no-audio", "json", "skip-voice-check"].includes(key)) { A[key] = true; continue; }
   const v = argv[++i];
   if (v === undefined) die(`${k} needs a value`);
   if (key === "ref") A.ref.push(v); else if (key === "audio") A.audioRef.push(v); else A[key] = v;
 }
 function die(m, code = 1) { console.error(`Stopped: ${m}`); process.exit(code); }
 const usd = (n) => (Number.isFinite(n) ? `$${n.toFixed(2)}` : "unknown");
+
+// A voice track is checked before any paid render: the shared voice check must have passed (or the user accepted) this exact file.
+function voiceGate(files) {
+  const vc = fileURLToPath(new URL("./scripts/voicecheck/vc.mjs", import.meta.url));
+  let ok = true;
+  for (const f of files.filter((x) => !/^https?:/.test(x))) {
+    const r = spawnSync(process.execPath, [vc, "gate", "--audio", f], { encoding: "utf8" });
+    process.stdout.write(`voice check ${path.basename(f)}: ${(r.stdout || r.stderr || "").trim()}\n`);
+    if (r.status !== 0) ok = false;
+  }
+  return ok;
+}
 
 // ---------- job shape ----------
 function plan() {
@@ -403,7 +418,9 @@ async function main() {
       const price = !r.supported ? "not offered" : r.credits != null ? `${r.credits} credits` : r.usd != null ? `about ${usd(r.usd)}` : "price unknown";
       console.log(`  ${r.provider.padEnd(11)} ${(r.connected ? `connected (${r.route})` : "not connected").padEnd(22)} ${price}${pick && pick.provider === r.provider ? "   <- recommended" : ""}`);
     }
+    const voiceOk = A.audioRef.length ? voiceGate(A.audioRef) : true;
     if (cmd === "price") { if (!pick) console.log("No connected provider offers this. Run: node setup.mjs"); return; }
+    if (!voiceOk && !A["skip-voice-check"]) die("the voice track has not passed the voice check. Check it first (SKILL.md, Voice track), or add --skip-voice-check if the user listened and wants it as it is.", 4);
 
     const name = A.name || die("give --name for this shot (it becomes <name>.mp4)");
     if (!/^[A-Za-z0-9_-]+$/.test(name)) die("--name may use letters, digits, - and _ only");

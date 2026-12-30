@@ -13,6 +13,7 @@ Part of the video pack: the [video pack entry repo](https://github.com/guyaga/10
 - **Cost:** $0.05 / $0.10 / $0.20 a second at 480p / 720p / 1080p on fal or Pika (about $0.25 for a 5 s 480p draft, about $9 for 45 s at 1080p); credits on a Higgsfield plan. The price is shown before anything is paid.
 - **Time:** about 2 minutes for a 5 s 480p draft; 7-12 minutes for 21-30 s; about 16 minutes for 45 s.
 - **Works with:** storyboard-studio (scene handoff), h3-lipsync (your own recorded voice), nano-banano-pro, gpt2-image, seedance, kling, the video pack (fal-ai-video-generation).
+- **Voice check:** before a voice track is sent to a paid render, the voice is heard back and compared with the script (the shared Sparta voice check): a table of written / heard / fix, retakes of only the failing lines, and fixes saved to your pronunciation list for next time. Uses your ElevenLabs key (Scribe) or your Gemini key, under $0.01 a film.
 - **Install:** Members: copy the install prompt from the skill's page at guyaga.club. Or by hand: `git clone https://github.com/guyaga/happy-wan ~/.claude/skills/happy-wan`
 
 ## Install
