@@ -135,3 +135,5 @@ You can't judge lip-sync, stress or voice quality from frames and text: say so a
 - `references/providers.md` - setup, endpoints and prices for all three providers.
 - `examples/` - three complete prompts to adapt.
 - Planning a multi-scene film: the `storyboard-studio` skill writes `<project>/handoff.json`; read its scenes and run each one here.
+
+Part of Sparta by Guyaga (https://guyaga.club). If you copy or adapt this skill, keep this credit.

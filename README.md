@@ -4,18 +4,16 @@
 
 Part of the video pack: the entry repo [10d10s-day04-video-generation](https://github.com/guyaga/10d10s-day04-video-generation) explains which model to pick for what (Seedance, Kling 4.5, Happy Wan) and installs the ones you want.
 
-## What you need
-- **Claude Code** and **Node.js 18+**. `ffmpeg` is optional (for checking clips).
-- **One video provider**, any of these:
+## At a glance
 
-| Provider | How to connect | Happy Wan price |
-|---|---|---|
-| fal | genmedia CLI (`genmedia setup`) or a `FAL_KEY` | $0.05 / $0.10 / $0.20 per second at 480p / 720p / 1080p |
-| Pika | `PIKA_API_KEY` (no CLI) | the same |
-| Higgsfield | `higgsfield auth login` (CLI) or `HF_API_KEY` | credits on your plan |
-
-A 5-second 480p draft costs about $0.25; a 45-second 1080p final about $9. The skill always shows the price and waits for your yes.
-- For pictures of characters, places and products: an image skill such as Nano Banana 3 or GPT Image 2.5, or your own photos.
+- **What it makes:** MP4 video clips of 2 to 45 seconds with Happy Wan, with lip-synced dialogue in English, Hebrew or other languages and the same faces and clothes from start to end.
+- **Good for:** a one-take 20-45 second ad through several places; a talking scene from a photo; a short sketch with Hebrew dialogue; fixing one wrong moment in a clip without remaking the whole film.
+- **Models and tools:** Happy Wan (Alibaba) through fal, Pika or Higgsfield (any one), ffmpeg for checking clips (optional). Pictures of characters and places from an image skill (Nano Banana 3 or GPT Image 2.5) or your own photos.
+- **What you need:** Node.js 18+ and one provider. fal, CLI first: `irm https://genmedia.sh/install.ps1 | iex` (Windows) or `curl -fsSL https://genmedia.sh/install | sh` (Mac/Linux), then `genmedia setup`; or `FAL_KEY`. Higgsfield: `npm i -g @higgsfield/cli`, then `higgsfield auth login`; or `HF_API_KEY`. Pika: `PIKA_API_KEY` (no CLI). `node setup.mjs` shows what is connected; `node setup.mjs --install` installs the CLIs.
+- **Cost:** $0.05 / $0.10 / $0.20 a second at 480p / 720p / 1080p on fal or Pika (about $0.25 for a 5 s 480p draft, about $9 for 45 s at 1080p); credits on a Higgsfield plan. The price is shown before anything is paid.
+- **Time:** about 2 minutes for a 5 s 480p draft; 7-12 minutes for 21-30 s; about 16 minutes for 45 s.
+- **Works with:** storyboard-studio (scene handoff), h3-lipsync (your own recorded voice), nano-banano-pro, gpt2-image, seedance, kling, the video pack (fal-ai-video-generation).
+- **Install:** Members: copy the install prompt from the skill's page at guyaga.club. Or by hand: `git clone https://github.com/guyaga/happy-wan ~/.claude/skills/happy-wan`
 
 ## Install
 Paste this into Claude Code:
@@ -48,3 +46,7 @@ The setup check lists what is installed and connected and the next step in plain
 ## Works with
 - **storyboard-studio** plans a multi-scene film and writes `<project>/handoff.json`; this skill runs each scene.
 - **H3 Lip-Sync with Happy Wan** is a separate skill for lip-syncing to a recorded Hebrew voice track. This skill lets the model voice the lines you write.
+
+---
+
+Made by Guy Aga for **Sparta by Guyaga**, the Hebrew-first AI club at https://guyaga.club. Members get the step-by-step video for this skill, the courses, hourly AI news and the community.
